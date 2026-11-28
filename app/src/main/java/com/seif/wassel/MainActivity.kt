@@ -38,11 +38,32 @@ fun requiredPerms(): List<String> {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleShare(intent)
         setContent {
             WasselTheme {
                 PermissionGate { Root() }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleShare(intent)
+    }
+
+    /** Shares from other apps: files land in the send list and the send screen opens. */
+    private fun handleShare(i: Intent?) {
+        i ?: return
+        val uris = ArrayList<Uri>()
+        when (i.action) {
+            Intent.ACTION_SEND -> (i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))?.let { uris.add(it) }
+            Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.addAll(it) }
+            else -> return
+        }
+        if (uris.isEmpty()) return
+        addUris(applicationContext, uris)
+        St.screen = 1
+        St.stage = Stage.Idle
     }
 }
 

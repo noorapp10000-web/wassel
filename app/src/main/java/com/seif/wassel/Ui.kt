@@ -152,7 +152,7 @@ fun SendScreen() {
     }
 }
 
-private fun addUris(ctx: Context, uris: List<Uri>) {
+fun addUris(ctx: Context, uris: List<Uri>) {
     for (u in uris) {
         try { ctx.contentResolver.takePersistableUriPermission(u, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Throwable) {}
         var name = "file"; var size = 0L
