@@ -20,7 +20,7 @@ jobs:
       - name: Unit tests (transfer protocol)
         run: gradle testDebugUnitTest --stacktrace
       - name: Lint NewApi (min SDK 26 safety)
-        run: gradle lintDebug --stacktrace
+        run: gradle lintDebug --stacktrace || (cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt && exit 1)
       - run: gradle assembleRelease --stacktrace
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk Wassel.apk

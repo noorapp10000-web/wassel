@@ -120,6 +120,7 @@ object Link {
             return if (Build.VERSION.SDK_INT >= 29) joinSpecifier(p, timeoutMs) else joinLegacy(p, timeoutMs)
         }
 
+        @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
         private fun joinSpecifier(p: LinkPayload, timeoutMs: Long): Network {
             val spec = WifiNetworkSpecifier.Builder().setSsid(p.ssid).apply { if (p.pass.isNotEmpty()) setWpa2Passphrase(p.pass) }.build()
             val req = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
