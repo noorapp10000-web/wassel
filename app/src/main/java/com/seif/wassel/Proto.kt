@@ -116,7 +116,9 @@ object Proto {
     /** Receiver -> sender: which chunks already sit on disk per file, and which files are fully done. */
     fun planMsg(have: Map<Int, BitSet>, counts: Map<Int, Int>, done: Set<Int>): String {
         val arr = JSONArray()
-        for ((id, bs) in have) arr.put(JSONObject().put("i", id).put("have", bitsetToB64(bs, counts[id] ?: 0)).put("done", done.contains(id)))
+        for (id in (have.keys + done).toSortedSet()) {
+            arr.put(JSONObject().put("i", id).put("have", bitsetToB64(have[id] ?: BitSet(), counts[id] ?: 0)).put("done", done.contains(id)))
+        }
         return JSONObject().put("t", "plan").put("files", arr).toString()
     }
 
