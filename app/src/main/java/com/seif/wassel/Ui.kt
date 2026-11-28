@@ -72,6 +72,8 @@ fun HomeScreen() {
         Text("وصّل", style = MaterialTheme.typography.displayLarge)
         Spacer(Modifier.height(6.dp))
         Text("نقل ملفات مباشر تليفون-لتليفون\nأسرع ما عتادك تقدر عليه — من غير نت", style = MaterialTheme.typography.bodyLarge, color = TextDim, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(20.dp))
+        IdentityCard()
         Spacer(Modifier.weight(1f))
         BigAction("إرسال", "ابعت ملفات أو مجلدات كاملة", Icons.Rounded.Upload, Accent) { if (!Engine.isRunning()) St.stage = Stage.Idle; St.screen = 1 }
         Spacer(Modifier.height(14.dp))
@@ -95,6 +97,24 @@ private fun BigAction(title: String, sub: String, icon: ImageVector, color: Colo
         Column(horizontalAlignment = Alignment.Start) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = Color(0xFF04211F))
             Text(sub, style = MaterialTheme.typography.bodySmall, color = Color(0xFF063B38))
+        }
+    }
+}
+
+@Composable
+private fun IdentityCard() {
+    val ctx = LocalContext.current
+    var me by remember { mutableStateOf(Identity.get(ctx)) }
+    Row(Modifier.clip(RoundedCornerShape(16.dp)).background(CardDark).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Avatar(me.emoji, me.color, 40.dp)
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("ده انت", style = MaterialTheme.typography.bodySmall, color = TextDim)
+            Text(me.name, style = MaterialTheme.typography.titleMedium)
+        }
+        Spacer(Modifier.width(12.dp))
+        IconButton(onClick = { Identity.shuffle(ctx); me = Identity.get(ctx) }) {
+            Icon(Icons.Rounded.Casino, "اسم وأفاتار جديد", tint = Accent)
         }
     }
 }

@@ -81,7 +81,7 @@ object Engine {
     private val doneAtomic = AtomicLong(0)
     private val nameSeen = ConcurrentHashMap.newKeySet<String>()
 
-    fun deviceName(): String = Build.MODEL ?: "Android"
+    fun deviceName(ctx: Context): String { val id = Identity.get(ctx); return id.name }
     fun isRunning() = running
 
     private fun lock(ctx: Context) {
@@ -151,7 +151,7 @@ object Engine {
                 sockets.add(sock)
                 val (r, w) = ctl(sock)
                 val session = "%08x".format(System.nanoTime() and 0xffffffffL)
-                sendLine(w, Proto.helloMsg(deviceName(), session))
+                sendLine(w, Proto.helloMsg(deviceName(appCtx), session))
                 val hi = JSONObject(readLine(r, 15_000, sock))
                 St.peerName = hi.optString("name", St.peerName)
                 val files = Picks.list.mapIndexed { i, p -> Proto.FileEntry(i, p.name, p.dir, p.size) }
@@ -319,7 +319,7 @@ object Engine {
                 if (ip == null) throw LinkFail("hotspot", "no ip")
                 val srv = ServerSocket(0); server = srv
                 St.netInfo = ssid + " / " + pass
-                St.qrText = LinkPayload(ssid, pass, ip, srv.localPort, deviceName()).encode()
+                St.qrText = LinkPayload(ssid, pass, ip, srv.localPort, deviceName(appCtx)).encode()
                 St.stage = Stage.WaitingPeer; St.bump()
                 srv.soTimeout = 10 * 60 * 1000
                 val control = srv.accept(); sockets.add(control)
@@ -328,7 +328,7 @@ object Engine {
                 if (hello.optString("t") != "hello") throw java.io.IOException("bad hello")
                 val session = hello.optString("session", "")
                 St.peerName = hello.optString("name", ""); St.bump()
-                sendLine(w, JSONObject().put("t", "hi").put("name", deviceName()).toString())
+                sendLine(w, JSONObject().put("t", "hi").put("name", deviceName(appCtx)).toString())
                 val man = JSONObject(readLine(r, 60_000, control))
                 if (man.optString("t") != "manifest") throw java.io.IOException("bad manifest")
                 val files = Proto.parseManifest(man)
